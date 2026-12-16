@@ -6,6 +6,88 @@
 
 两种用法：**图形界面**（推荐）和 **命令行**。
 
+
+## 运行环境（换电脑跑之前必看）
+
+> **下载的是 247 MB 的 `chaoxingAuto.zip`（便携版）？**
+> 那这一节可以直接跳过 —— Node.js 和 Chromium 内核都已经打包在里面，解压双击就能用。
+>
+> 只有下载 **6.6 MB 的 `学习通托管助手.zip`（精简版）** 才需要看下面这些。
+
+这个包 **不是完全绿色免安装的**。除了自带的 `node_modules`，还依赖两样外部东西，缺了会直接报错。
+
+### 1. Node.js
+
+`学习通托管助手.exe` 只是个启动器，它得找到 `node.exe` 才能把服务跑起来。
+
+**报错长这样：**
+
+```
+找不到 Node.js
+```
+
+**两种解法：**
+
+| 方式 | 做法 |
+|---|---|
+| 省事 | 装 [Node.js LTS](https://nodejs.org/)，装完重开程序 |
+| 便携 | 把 `node.exe`（约 80 MB）复制到 `学习通托管助手.exe` 旁边 |
+
+先在命令行敲 `node -v`，能出版本号就说明有了。
+
+### 2. Playwright 的浏览器内核
+
+`node_modules` 里只有 `playwright-core` 的**代码**，**没有浏览器二进制**。它默认会去这个目录找内核：
+
+```
+C:\Users\<用户名>\AppData\Local\ms-playwright\chromium-1255\chrome-win64\chrome.exe
+```
+
+**报错长这样：**
+
+```
+browserType.launch: Executable doesn't exist at
+C:\Users\Administrator\AppData\Local\ms-playwright\chromium-1255\chrome-win64\chrome.exe
+```
+
+**解法：在报错的那台电脑上执行一次**
+
+```bash
+npx playwright install chromium
+```
+
+如果提示找不到 npx，先装完整版：
+
+```bash
+npm i -g playwright
+npx playwright install chromium
+```
+
+下载约 150 MB，只做一次。内核缓存在 `%LOCALAPPDATA%\ms-playwright\`，以后换项目也能复用。
+
+**如果那台电脑上不了外网：** 把本机的 `C:\Users\<你的用户名>\AppData\Local\ms-playwright\` 整个文件夹拷过去，放到同样的位置即可。
+
+### 3. Microsoft Edge
+
+程序用 `playwright-core` 驱动系统自带的 Edge，一般 Windows 10/11 都有。
+
+检查这个路径在不在：
+
+```
+C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+```
+
+### 换电脑前的检查清单
+
+| 需要 | 怎么查 |
+|---|---|
+| Node.js | 命令行敲 `node -v`，能出版本号 |
+| Playwright 内核 | `%LOCALAPPDATA%\ms-playwright\chromium-*` 是否存在 |
+| Microsoft Edge | 上面那个 msedge.exe 路径是否存在 |
+
+三样齐了再双击 `学习通托管助手.exe`，就不会再报上面那些错。
+
+---
 ---
 
 ## 一、图形界面（托管面板）
@@ -627,6 +709,8 @@ run.cmd --url <章节地址> [--no-ask] [--bank answers.json] [--profile 目录]
 | 测验填了但提交后是空的 | 选择题要用 `addChoice`，填空要用 `UE.getEditor().setContent()` |
 | 题干全是怪字 | 正常，那是字体反爬；靠截图和 workId 定位 |
 | exe 提示找不到 Node.js | 装个 Node.js，或把 `node.exe` 拷到 exe 旁边 |
+| `Executable doesn't exist at ...\ms-playwright\chromium-xxx\chrome.exe` | 缺浏览器内核，在那台电脑跑 `npx playwright install chromium`（详见「运行环境」） |
+| 换电脑后一堆报错 | 先把「运行环境」那三样备齐：Node.js、Playwright 内核、Edge |
 | 面板打不开（`127.0.0.1:5959`） | 端口被占；关掉其他实例，或设 `UI_PORT` 环境变量换端口 |
 | 面板显示"服务已断开" | 后台 node 进程被杀了，关掉 exe 重开 |
 | 点了助手没反应 | 还没进课程；状态要是「托管中」助手才生效 |
